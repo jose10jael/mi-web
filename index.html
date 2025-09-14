@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Lista de Invitados</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+            color: #222;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 18px;
+            box-sizing: border-box;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+            position: absolute;
+            background: #fff;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            z-index: 10;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .suggestions {
+            position: relative;
+            width: 100%;
+        }
+        li {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        .grupo {
+            background: #e1ecf4;
+            color: #1976d2;
+            border-radius: 8px;
+            padding: 2px 8px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        @media (max-width: 500px) {
+            .container {
+                max-width: 95vw;
+                padding: 12px;
+            }
+            h2 {
+                font-size: 1.1rem;
+            }
+            input[type="text"] {
+                font-size: 0.95rem;
+            }
+            li {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Hola, busca tu nombre y tu grupo</h2>
+        <div class="suggestions" style="width:100%;">
+            <input type="text" id="search" placeholder="Escribe tu nombre..." autocomplete="off">
+            <ul id="results" style="display:none;"></ul>
+        </div>
+    </div>
+    <script>
+        const invitados = [
+            { nombre: "LOMPARTE MELENDEZ VICTOR ENRIQUE", mesa: 1 },
+            { nombre: "LAZARO ALCANTARA EDGAR", mesa: 1 },
+            { nombre: "CZERNIAK ILCHUK PEDRO ALEXIS", mesa: 1 },
+            { nombre: "MARTINEZ RUBIO MARIA DEL PILAR", mesa: 1 },
+            { nombre: "TALAVERA PAREDES JORGE DAVID", mesa: 1 },
+            { nombre: "PEÑA HUAMAN MIGUEL ERNESTO", mesa: 1 },
+            { nombre: "VERA POZO IVAN JOSE LUIS", mesa: 1 },
+            { nombre: "ALFARO RUBATTO LUIS FERNANDO", mesa: 2 },
+            { nombre: "CAMPOS ARAGON MAYRA ALEJANDRA", mesa: 2 },
+            { nombre: "MARTINEZ LOPEZ HUGO ERNESTO", mesa: 2 },
+            { nombre: "VEGA ARGUMEDO JOSE MANUEL", mesa: 2 },
+            { nombre: "ARICA VALDERRAMA ANGGELO RENATTO", mesa: 2 },
+            { nombre: "IPARRAGUIRRE POZO MÓNICA JANETH", mesa: 2 },
+            { nombre: "QUEIROLO DEL HIERRO ESTEFANIA", mesa: 2 },
+            { nombre: "VASQUEZ DE VELASCO DUTHURBURU MARTIN ENRIQUE", mesa: 3 },
+            { nombre: "ELIAS GADEA RAFAEL", mesa: 3 },
+           { nombre: "MONTOYA SOTO PEDRO LUIS", mesa: 3 },
+           { nombre: "VILLARAN DEL RISCO JOSE ANTONIO", mesa: 3 },
+           { nombre: "VARGAS HUAPAYA ELIZABETH LOURDES", mesa: 3 },
+           { nombre: "VALLEJOS PIZARRO RONALD DAVID", mesa: 3 },
+           { nombre: "ANGULO CANGAHUALA EDWARD ALEJANDRO", mesa: 3 },
+           { nombre: "RAMOS HERBOZO ROSE MERY", mesa: 3 },
+           { nombre: "BEHR PALACIOS ROSARIO DEL CARMEN", mesa: 4 },
+{ nombre: "HERMOZA RICALDE DAVID", mesa: 4 },
+{ nombre: "ENRIQUEZ VIZCONDE JUAN MANUEL", mesa: 4 },
+{ nombre: "ROMANI POLANCO CARLOS MARIANO", mesa: 4 },
+{ nombre: "RODRIGUEZ PIZARRO ANA GISELLE", mesa: 4 },
+{ nombre: "URLICH SCHOSING ELKE GISELA", mesa: 4 },
+{ nombre: "NIMA SALAZAR GUILLERMO", mesa: 4 },
+{ nombre: "CRUZ SAUÑE EDWARD", mesa: 4 },
+
+{ nombre: "MELGAR SHEEN DE FERNANDIZ LUZ ELIZABETH", mesa: 5 },
+{ nombre: "MONTERO PEREZ DANIEL TEODORO", mesa: 5 },
+{ nombre: "UGAS GOMEZ MARTIN ARAMIS", mesa: 5 },
+{ nombre: "OJEDA GUERRERO DE GUZMAN KELLY OLIVIA", mesa: 5 },
+{ nombre: "ZAMBRANO RODRIGUEZ MARIA CRISTINA", mesa: 5 },
+{ nombre: "JAPAY LEVANO VICTOR FELIPE", mesa: 5 },
+{ nombre: "GARCIA ZAPATA MERCEDES NELIDA", mesa: 5 },
+{ nombre: "AGUIRRE MALPARTIDA JUAN MARTIN", mesa: 5 },
+
+{ nombre: "ARCE TARAMONA DIANA MARIA", mesa: 6 },
+{ nombre: "AGUILA PEÑA JORGE DIEGO", mesa: 6 },
+{ nombre: "RAYGADA CASTILLO MIGUEL ANGEL", mesa: 6 },
+{ nombre: "FISCHER MEJIA JEANNETTE ROXANA", mesa: 6 },
+{ nombre: "LUYO MONDRAGON BLANCA SEAN LEE", mesa: 6 },
+{ nombre: "GONZALES PALLE ANA MARIA", mesa: 6 },
+{ nombre: "MILLA TORRES EVELYN ZENDA", mesa: 6 },
+{ nombre: "FERNANDEZ SOKO JORGE ALEXANDER", mesa: 6 },
+
+{ nombre: "PITA MURO FRANCIS DORA", mesa: 7 },
+{ nombre: "SANTOS RONCAL BLANCA ROSA", mesa: 7 },
+{ nombre: "QUIROZ DE LA FUENTE CARLA MARIA", mesa: 7 },
+{ nombre: "EGUIA VARGAS MARIELA INES", mesa: 7 },
+{ nombre: "BURGA SALAZAR JUANA DEL PILAR", mesa: 7 },
+{ nombre: "QUINTANA GUILLEN MILAGROS", mesa: 7 },
+{ nombre: "GUERRA ALVA CAROLINA YSABEL", mesa: 7 },
+
+{ nombre: "CENTENO OCHOA ALIDA GYANNYNA", mesa: 8 },
+{ nombre: "CONSIGLIERE GONZALES DE ORBEGOSO GINA ROSA", mesa: 8 },
+{ nombre: "VALENCIA MORALES MARIA PATRICIA JOSEFINA", mesa: 8 },
+{ nombre: "VILLALOBOS CRUZ ALEX", mesa: 8 },
+{ nombre: "ALTAMIRANO CONSTANTINO ELKE KARLA", mesa: 8 },
+{ nombre: "OTZU HUARINGA SANTIAGO CESAR", mesa: 8 },
+{ nombre: "ESCRIBA CORREA JAVIER ALONSO", mesa: 8 },
+{ nombre: "MUÑOZ VARA EZEQUIEL JACKSON", mesa: 8 },
+
+{ nombre: "LUNA SALAZAR MARIA LOURDES", mesa: 9 },
+{ nombre: "ESCARATE BUDINICH CELESTE CAROLINA", mesa: 9 },
+{ nombre: "ORMEÑO INCIO GABRIELA", mesa: 9 },
+{ nombre: "VIACAVA NAJERA YANINA ANIZA", mesa: 9 },
+{ nombre: "PAREJA SANTIBAÑEZ JUVER KIEL", mesa: 9 },
+{ nombre: "CHANG AVILA LAURA ANDREA", mesa: 9 },
+{ nombre: "FLORES LOZANO ROLANDO", mesa: 9 },
+
+{ nombre: "FORERO VELASQUEZ CARLOS ARTURO", mesa: 10 },
+{ nombre: "RIVA OCAMPO MARLI", mesa: 10 },
+{ nombre: "FOLEY HERRERA ANA PATRICIA", mesa: 10 },
+{ nombre: "CHANG BEJARANO CARLOS ALBERTO", mesa: 10 },
+{ nombre: "CHUMPITAZ COLINA JOSE MANUEL", mesa: 10 },
+{ nombre: "DIAZ MORENO ROBERTO ANTONIO", mesa: 10 },
+{ nombre: "ALEGRE MORALES FINA MARIA", mesa: 10 },
+
+{ nombre: "ESPINO VEJARANO ANDY PEDRO ALBERTO", mesa: 11 },
+{ nombre: "MONGE VALLADARES GABRIEL ALONSO", mesa: 11 },
+{ nombre: "CORNEJO BENAVENTE MARIA CRISTINA", mesa: 11 },
+{ nombre: "GOMEZ CARBONELL ALEXANDER ALBERTO", mesa: 11 },
+{ nombre: "VELA VILLAVICENCIO SANDY ELIZABETH", mesa: 11 },
+{ nombre: "VERONA BERNAL SUSANNE YAHAMI", mesa: 11 },
+{ nombre: "BARDALES CARMONA RICHARD AUGUSTO", mesa: 11 },
+{ nombre: "AMBLODEGUI GOMEZ EMILY", mesa: 11 },
+            
+          
+        ];
+
+        const searchInput = document.getElementById('search');
+        const resultsList = document.getElementById('results');
+
+        // Crear elemento para mostrar el seleccionado
+        let seleccionadoDiv = document.createElement('div');
+        seleccionadoDiv.id = 'seleccionado';
+        seleccionadoDiv.style.marginTop = '18px';
+        seleccionadoDiv.style.fontWeight = 'bold';
+        seleccionadoDiv.style.fontSize = '1.1em';
+        seleccionadoDiv.style.textAlign = 'center';
+        document.querySelector('.container').appendChild(seleccionadoDiv);
+
+        function mostrarResultados(filtro) {
+            const filtroMayus = filtro.trim().toUpperCase();
+            resultsList.innerHTML = '';
+            if (!filtroMayus) {
+                resultsList.style.display = 'none';
+                return;
+            }
+            const filtrados = invitados.filter(inv =>
+                inv.nombre.includes(filtroMayus)
+            );
+            filtrados.forEach(inv => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>${inv.nombre}</span> <span class="grupo">Grupo ${inv.mesa}</span>`;
+                li.onclick = () => {
+                    searchInput.value = inv.nombre;
+                    resultsList.style.display = 'none';
+                    seleccionadoDiv.textContent = `Grupo ${inv.mesa}`;
+                };
+                resultsList.appendChild(li);
+            });
+            if (filtro && filtrados.length === 0) {
+                resultsList.innerHTML = '<li>No se encontró ningún nombre.</li>';
+            }
+            resultsList.style.display = 'block';
+        }
+
+        searchInput.addEventListener('input', e => {
+            mostrarResultados(e.target.value);
+            seleccionadoDiv.textContent = '';
+        });
+
+        // Ocultar sugerencias al perder foco
+        searchInput.addEventListener('blur', () => {
+            setTimeout(() => { resultsList.style.display = 'none'; }, 100);
+        });
+
+        // Mostrar sugerencias al enfocar si hay texto
+        searchInput.addEventListener('focus', () => {
+            if (searchInput.value.trim()) {
+                mostrarResultados(searchInput.value);
+            }
+        });
+    </script>
+</body>
+</html>
